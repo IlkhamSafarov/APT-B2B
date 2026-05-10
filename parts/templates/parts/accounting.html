@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Бухгалтерия | APT Auto Parts{% endblock %}
+{% block header_label %}Бухгалтерия{% endblock %}
+{% block page_heading %}Бухгалтерия{% endblock %}
+
+{% block content %}
+<div class="summary-grid">
+    <div class="summary-tile">
+        <span class="summary-label">Заказов</span>
+        <strong>{{ orders_count }}</strong>
+    </div>
+    <div class="summary-tile">
+        <span class="summary-label">Товаров заказано</span>
+        <strong>{{ items_count }}</strong>
+    </div>
+    <div class="summary-tile">
+        <span class="summary-label">Общая сумма</span>
+        <strong>{{ grand_total }}</strong>
+    </div>
+</div>
+{% endblock %}

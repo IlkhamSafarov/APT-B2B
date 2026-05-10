@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Мои заказы | APT Auto Parts{% endblock %}
+{% block header_label %}Заказы{% endblock %}
+{% block page_heading %}Мои заказы{% endblock %}
+
+{% block content %}
+{% if orders %}
+    <div class="orders-list">
+        {% for order in orders %}
+            <article class="order-card">
+                <div class="order-card-main">
+                    <div>
+                        <div class="order-number">Заказ #{{ order.id }}</div>
+                        <div class="text-muted small">{{ order.created_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                    <div>
+                        <span class="status-pill status-{{ order.status }}">{{ order.get_status_display }}</span>
+                    </div>
+                    <div>
+                        <span class="text-muted small d-block">Товаров</span>
+                        <strong>{{ order.total_items }}</strong>
+                    </div>
+                    <div>
+                        <span class="text-muted small d-block">Сумма</span>
+                        <strong>{{ order.total_price }}</strong>
+                    </div>
+                    <div class="order-actions">
+                        <button class="btn btn-outline-primary btn-sm"
+                                type="button"
+                                data-bs-toggle="collapse"
+                                data-bs-target="#order-items-{{ order.id }}"
+                                aria-expanded="false"
+                                aria-controls="order-items-{{ order.id }}">
+                            Список заказа
+                        </button>
+                        <a class="btn btn-success btn-sm" href="{% url 'export_order_xlsx' order.id %}">
+                            Экспорт в Excel
+                        </a>
+                    </div>
+                </div>
+
+                {% if order.note %}
+                    <div class="order-note">
+                        <strong>Заметка:</strong> {{ order.note }}
+                    </div>
+                {% endif %}
+
+                <div class="collapse" id="order-items-{{ order.id }}">
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm table-bordered align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Бренд</th>
+                                    <th>Артикул</th>
+                                    <th>Склад</th>
+                                    <th>Цена</th>
+                                    <th>Кол-во</th>
+                                    <th>Сумма</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in order.items.all %}
+                                    <tr>
+                                        <td>{{ item.stock.part.brand }}</td>
+                                        <td>{{ item.stock.part.article }}</td>
+                                        <td><span class="supplier-label">{{ item.stock.supplier.name }}</span></td>
+                                        <td>{{ item.price }}</td>
+                                        <td>
+                                            {{ item.effective_quantity }}
+                                            {% if item.effective_quantity != item.quantity %}
+                                                <span class="text-muted small">(заказано {{ item.quantity }})</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ item.subtotal }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="mt-3 text-end">
+                        <a class="btn btn-success btn-sm" href="{% url 'export_order_xlsx' order.id %}">
+                            Отправить заказ в Excel
+                        </a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="empty-state">
+        <h1 class="h5">Заказов пока нет</h1>
+        <p class="text-muted">Оформленные корзины будут появляться здесь.</p>
+        <a href="{% url 'search' %}" class="btn btn-primary">Перейти к поиску</a>
+    </div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block title %}Распродажа | APT Auto Parts{% endblock %}
+{% block header_label %}Special List{% endblock %}
+{% block page_heading %}Распродажа{% endblock %}
+
+{% block content %}
+{% if results %}
+    <div class="table-responsive">
+        <table class="table table-striped table-bordered align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Бренд</th>
+                    <th>Артикул</th>
+                    <th>Цена</th>
+                    <th>Кол-во</th>
+                    <th>Склад</th>
+                    <th class="action-col">Действие</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in results %}
+                    <tr>
+                        <td>{{ item.part.brand }} <span class="badge bg-danger sale-badge">SALE</span></td>
+                        <td>{{ item.part.article }}</td>
+                        <td>{% if item.price is not None %}{{ item.price }}{% else %}-{% endif %}</td>
+                        <td>{% if item.quantity %}{{ item.quantity }}{% else %}-{% endif %}</td>
+                        <td>{{ item.supplier.name }}</td>
+                        <td>
+                            {% if item.quantity and item.quantity > 0 and item.price is not None %}
+                                <form method="post" action="{% url 'add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="stock_id" value="{{ item.pk }}">
+                                    <input type="number" name="quantity" value="1" min="1" max="{{ item.quantity }}" class="form-control form-control-sm mb-2">
+                                    <button type="submit" class="btn btn-success btn-sm w-100">В корзину</button>
+                                </form>
+                            {% else %}
+                                <span class="text-danger">Недоступно</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% else %}
+    <div class="alert alert-info mb-0">В разделе распродажи пока нет товаров.</div>
+{% endif %}
+{% endblock %}

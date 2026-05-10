@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}APT Auto Parts{% endblock %}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="{% static 'parts/css/site.css' %}">
+</head>
+<body>
+<header class="topbar">
+    <div class="container d-flex justify-content-between align-items-center py-2">
+        <a href="{% url 'search' %}" class="brand" aria-label="APT Auto Parts">
+            <img src="{% static 'parts/img/apt-logo.png' %}" alt="APT Auto Parts" class="brand-logo">
+        </a>
+        <div class="small text-muted">{% block header_label %}B2B E-Shop{% endblock %}</div>
+    </div>
+    <nav class="main-nav" aria-label="Основное меню">
+        <div class="container main-nav-inner">
+            <a href="{% url 'search' %}" class="main-nav-link">Витрина</a>
+            <a href="{% url 'search' %}" class="main-nav-link">Поиск</a>
+            <a href="{% url 'cart' %}" class="main-nav-link">Корзина</a>
+            <a href="{% url 'orders' %}" class="main-nav-link">Заказы</a>
+            <a href="{% url 'accounting' %}" class="main-nav-link">Бухгалтерия</a>
+            <a href="{% url 'sale' %}" class="main-nav-link">Распродажа</a>
+            <a href="{% url 'about' %}" class="main-nav-link">О нас</a>
+            <a href="{% url 'contacts' %}" class="main-nav-link">Контакты</a>
+            {% if user.is_authenticated %}
+                <form action="{% url 'logout' %}" method="post" class="main-nav-form">
+                    {% csrf_token %}
+                    <button type="submit" class="main-nav-link main-nav-button">Выйти</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}" class="main-nav-link">Войти</a>
+            {% endif %}
+        </div>
+    </nav>
+</header>
+
+<main class="container pb-4">
+    <div class="page-title-row">
+        <h1 class="page-title">{% block page_heading %}Каталог{% endblock %}</h1>
+        {% if user.is_authenticated %}<span class="user-chip">{{ user.username }}</span>{% endif %}
+    </div>
+
+    <section class="panel p-3 p-md-4">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

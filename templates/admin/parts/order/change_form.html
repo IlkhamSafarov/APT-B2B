@@ -1,0 +1,16 @@
+{% extends "admin/change_form.html" %}
+{% load admin_urls %}
+
+{% block object-tools-items %}
+  {{ block.super }}
+  {% if original and original.pk %}
+    <li>
+      <a href="{% url 'admin:parts_order_export_xlsx' original.pk %}">Export XLSX</a>
+    </li>
+  {% endif %}
+{% endblock %}
+
+{% block after_related_objects %}
+{{ block.super }}
+{% if order_footer_line %}{{ order_footer_line }}{% endif %}
+{% endblock %}
